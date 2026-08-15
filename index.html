@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RogueClone 2.0 - Absolute Initialization Bug Fix</title>
+    <title>RogueClone 3.6 - Dynamic Map Key Threat Scaling Edition</title>
     <style>
         body {
             background-color: #0b0b0b;
@@ -13,13 +13,49 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
         }
         .main-wrapper {
             display: flex;
             gap: 20px;
             align-items: flex-start;
+        }
+        .stats-sidebar {
+            width: 250px;
+            border: 2px solid #333;
+            background-color: #111;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            font-size: 13px;
+            text-align: left;
+        }
+        .stats-sidebar h3 {
+            color: #ffcc00;
+            margin-top: 0;
+            text-align: center;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed #222;
+            padding-bottom: 2px;
+        }
+        .command-section {
+            margin-top: 15px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+        .command-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 11px;
+            color: #aaa;
         }
         .game-container {
             text-align: center;
@@ -29,12 +65,12 @@
             box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
         }
         .sidebar {
-            width: 240px;
+            width: 230px;
             border: 2px solid #333;
             background-color: #111;
             padding: 15px;
             box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-            font-size: 12px;
+            font-size: 11px;
             text-align: left;
         }
         .sidebar h3 {
@@ -48,9 +84,9 @@
         .key-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             border-bottom: 1px dashed #222;
-            padding-bottom: 3px;
+            padding-bottom: 2px;
         }
         .key-symbol {
             font-weight: bold;
@@ -62,18 +98,13 @@
         }
         .hud {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
+            justify-content: space-around;
             background-color: #222;
             padding: 10px;
             margin-bottom: 15px;
             border: 1px solid #444;
-            font-size: 15px;
+            font-size: 14px;
             width: 500px;
-        }
-        .hud-row {
-            display: flex;
-            justify-content: space-around;
         }
         #viewport {
             font-family: 'Courier New', Courier, monospace;
@@ -102,48 +133,59 @@
             overflow-y: auto;
             color: #aaa;
         }
-        .controls-hint {
-            margin-top: 12px;
-            font-size: 11px;
-            color: #777;
-        }
     </style>
 </head>
 <body>
 
 <div class="main-wrapper">
+    <!-- Left Player Stats & Commands Sidebar -->
+    <div class="stats-sidebar">
+        <h3>CHARACTER</h3>
+        <div class="stat-row"><span>Level:</span><strong id="stat-lvl" style="color:#ffcc00;">1</strong> / <span id="stat-max-lvl">10</span></div>
+        <div class="stat-row"><span>HP:</span><strong id="stat-hp" style="color:#00ff00;">12</strong>/<strong id="stat-maxhp" style="color:#00ff00;">12</strong></div>
+        <div class="stat-row"><span>Mastery:</span><strong id="stat-mastery" style="color:#00ffff;">0</strong></div>
+        <div class="stat-row"><span>Weapon Bonus:</span><strong id="stat-weapon" style="color:#ff55ff;">+0.0</strong></div>
+        <div class="stat-row"><span>Armor Bonus:</span><strong id="stat-armor-bonus" style="color:#00ffff;">+0.0</strong></div>
+        <div class="stat-row"><span>Parry Chance:</span><strong id="stat-parry" style="color:#ffcc00;">0%</strong></div>
+        <div class="stat-row"><span>Gold:</span><strong id="stat-gold" style="color:#ffcc00;">0</strong></div>
+        <div class="stat-row"><span>XP:</span><strong id="stat-xp">0</strong>/<span id="stat-nextxp">200</span></div>
+        <div class="stat-row"><span>Score:</span><strong id="stat-score" style="color:#00ff55;">0</strong></div>
+        
+        <h3 style="margin-top: 15px;">ATTRIBUTES</h3>
+        <div class="stat-row"><span>STR (Strength):</span><strong id="stat-str" style="color:#ff5555;">16</strong></div>
+        <div class="stat-row"><span>DEX (Dexterity):</span><strong id="stat-dex" style="color:#00ffff;">12</strong></div>
+        <div class="stat-row"><span>CON (Constitution):</span><strong id="stat-con" style="color:#00ff00;">14</strong></div>
+        <div class="stat-row"><span>INT (Intelligence):</span><strong id="stat-int" style="color:#9370db;">10</strong></div>
+        <div class="stat-row"><span>WIS (Wisdom):</span><strong id="stat-wis" style="color:#ffa500;">12</strong></div>
+        <div class="stat-row"><span>CHA (Charisma):</span><strong id="stat-cha" style="color:#ff00ff;">10</strong></div>
+
+        <div class="command-section">
+            <h3>COMMANDS</h3>
+            <div class="command-row"><span>[W/A/S/D]</span><span>Move / Attack</span></div>
+            <div class="command-row"><span>[Space]</span><span>Open Door / Descend</span></div>
+            <div class="command-row"><span>[L]</span><span>Increase Level Cap</span></div>
+        </div>
+    </div>
+
     <!-- Game Core Panel -->
     <div class="game-container">
-        <h1>ROGUECLONE 2.0</h1>
+        <h1>ROGUECLONE 3.6</h1>
         
-        <!-- Expanded Two-Row Player HUD with Dungeon Floor Tracking -->
+        <!-- Top HUD with Dungeon Level, Difficulty & Rooms Opened -->
         <div class="hud" id="hud">
-            <div class="hud-row">
-                <span>Dungeon: <strong id="stat-floor" style="color:#ff00ff;">B1</strong></span>
-                <span>Lvl: <strong id="stat-lvl" style="color:#ffcc00;">1</strong></span>
-                <span>HP: <strong id="stat-hp" style="color:#00ff00;">12</strong>/<strong id="stat-maxhp" style="color:#00ff00;">12</strong></span>
-                <span>Arm: <strong id="stat-arm" style="color:#00ffff;">5</strong></span>
-            </div>
-            <div class="hud-row">
-                <span>Str: <strong id="stat-str" style="color:#ff5555;">16</strong></span>
-                <span>Gold: <strong id="stat-gold" style="color:#ffcc00;">0</strong></span>
-                <span>XP: <strong id="stat-xp">0</strong>/<span id="stat-nextxp">200</span></span>
-                <span>Score: <strong id="stat-score" style="color:#00ff55;">0</strong></span>
-            </div>
+            <span>Floor: <strong id="stat-floor" style="color:#ff00ff;">B1</strong></span>
+            <span>Diff: <strong id="stat-diff" style="color:#00ffff;">1.0x</strong></span>
+            <span>Rooms Opened: <strong id="stat-rooms" style="color:#ffcc00;">1</strong></span>
         </div>
 
         <!-- Game Viewport Grid -->
         <div id="viewport"></div>
 
         <!-- Combat & Action Log -->
-        <div class="log-box" id="log">Welcome to RogueClone 2.0! Initial rendering synchronized correctly.</div>
-
-        <div class="controls-hint">
-            [A] Left | [S] Down | [W] Up | [D] Right | [Space] Attack / Descend / Try Again
-        </div>
+        <div class="log-box" id="log">Welcome to Version 3.6! Map key monster listings now display dynamic threat modifiers.</div>
     </div>
 
-    <!-- Map Key Sidebar -->
+    <!-- Right Map Key Sidebar with Dynamic Threat Modifiers -->
     <div class="sidebar">
         <h3>MAP KEY</h3>
         <div class="key-row"><span class="key-symbol" style="color:#00ffff;">@</span><span>Player</span></div>
@@ -153,16 +195,15 @@
         <div class="key-row"><span class="key-symbol" style="color:#555555;">#</span><span>Passageway</span></div>
         <div class="key-row"><span class="key-symbol" style="color:#ffcc00;">$</span><span>Gold Pile</span></div>
         <div class="key-row"><span class="key-symbol" style="color:#ff00ff;">%</span><span>Stairs Down</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#cd853f;">R</span><span>Giant Rat</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#9370db;">X</span><span>Giant Spider</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#32cd32;">S</span><span>Giant Snake</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#2e8b57;">G</span><span>Goblin</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#d2691e;">K</span><span>Orc</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#dc143c;">H</span><span>Hobgoblin</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#e0e0e0;">!</span><span>Short Sword</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#cd7f32;">]</span><span>Shield</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#708090;">^</span><span>Helmet</span></div>
-        <div class="key-row"><span class="key-symbol" style="color:#b0c4de;">[</span><span>Plate Armor</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#cd853f;">R</span><span id="key-rat">Giant Rat</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#9370db;">X</span><span id="key-spider">Giant Spider</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#32cd32;">S</span><span id="key-snake">Giant Snake</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#2e8b57;">G</span><span id="key-goblin">Goblin</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#d2691e;">K</span><span id="key-orc">Orc</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#dc143c;">H</span><span id="key-hobgoblin">Hobgoblin</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#e0e0e0;">!</span><span>Weapon Armory</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#cd7f32;">[</span><span>Armor Armory</span></div>
+        <div class="key-row"><span class="key-symbol" style="color:#708090;">]</span><span>Shield</span></div>
         <div class="key-row"><span class="key-symbol" style="color:#ff00ff;">?</span><span>Potion</span></div>
         <div class="key-row"><span class="key-symbol" style="color:#ffa500;">*</span><span>Food</span></div>
         <div class="key-row"><span class="key-symbol" style="color:#ff4500;">i</span><span>Torch</span></div>
@@ -175,24 +216,33 @@
     const VIEW_COLS = 24;
 
     let player = {
-        x: 206, // Synchronized with the new centered spawn coordinate space (rx + 1)
-        y: 204, // Synchronized with the new centered spawn coordinate space (ry + 1)
+        x: 206,
+        y: 204,
         dungeonFloor: 1,
         lvl: 1,
+        maxLevelCap: 10,
         hp: 12,
         maxHp: 12,
-        arm: 5,
-        baseStr: 16,
-        bonusStr: 0,
+        baseArmor: 5,
+        armorBonus: 0.0,
+        equippedShieldName: "None",
+        parryChance: 0,
         gold: 0,
         xp: 0,
         score: 0,
+        roomsOpened: 1,
+        str: 16,
+        weaponBonus: 0.0,
+        get mastery() { return Math.floor((player.lvl - 1) / 3); },
+        dex: 12,
+        con: 14,
+        int: 10,
+        wis: 12,
+        cha: 10,
         inventory: [],
-        hasShield: false,
-        hasHelmet: false,
-        hasPlate: false,
         isDead: false,
-        get totalStr() { return this.baseStr + this.bonusStr; }
+        mapCrashed: false,
+        get totalStr() { return player.str; }
     };
 
     let worldGrid = {};
@@ -220,9 +270,8 @@
         'K': '#d2691e',
         'H': '#dc143c',
         '!': '#e0e0e0',
-        ']': '#cd7f32',
-        '^': '#708090',
-        '[': '#b0c4de',
+        '[': '#cd7f32',
+        ']': '#708090',
         '?': '#ff00ff',
         '*': '#ffa500',
         'i': '#ff4500',
@@ -230,19 +279,111 @@
     };
 
     let monsterTypes = [
-        { symbol: 'R', name: 'Giant Rat', baseHp: 4, baseStr: 3, arm: 1, baseXp: 15, baseScore: 20, drop: 'Scrap Meat' },
-        { symbol: 'X', name: 'Giant Spider', baseHp: 6, baseStr: 5, arm: 2, baseXp: 25, baseScore: 35, drop: 'Potion of Healing' },
-        { symbol: 'S', name: 'Giant Snake', baseHp: 7, baseStr: 6, arm: 2, baseXp: 35, baseScore: 50, drop: 'Short Sword' },
-        { symbol: 'G', name: 'Goblin', baseHp: 10, baseStr: 7, arm: 3, baseXp: 50, baseScore: 75, drop: 'Gold' },
-        { symbol: 'K', name: 'Orc', baseHp: 14, baseStr: 10, arm: 4, baseXp: 75, baseScore: 110, drop: 'Shield' },
-        { symbol: 'H', name: 'Hobgoblin', baseHp: 18, baseStr: 12, arm: 5, baseXp: 100, baseScore: 150, drop: 'Plate Armor' }
+        { symbol: 'R', name: 'Giant Rat', baseHp: 4, baseStr: 3, arm: 1, baseXp: 15, baseScore: 20, drop: 'Scrap Meat', elementId: 'key-rat' },
+        { symbol: 'X', name: 'Giant Spider', baseHp: 6, baseStr: 5, arm: 2, baseXp: 25, baseScore: 35, drop: 'Potion of Healing', elementId: 'key-spider' },
+        { symbol: 'S', name: 'Giant Snake', baseHp: 7, baseStr: 6, arm: 2, baseXp: 35, baseScore: 50, drop: 'Weapon', elementId: 'key-snake' },
+        { symbol: 'G', name: 'Goblin', baseHp: 10, baseStr: 7, arm: 3, baseXp: 50, baseScore: 75, drop: 'Gold', elementId: 'key-goblin' },
+        { symbol: 'K', name: 'Orc', baseHp: 14, baseStr: 10, arm: 4, baseXp: 75, baseScore: 110, drop: 'Shield', elementId: 'key-orc' },
+        { symbol: 'H', name: 'Hobgoblin', baseHp: 18, baseStr: 12, arm: 5, baseXp: 100, baseScore: 150, drop: 'Armor', elementId: 'key-hobgoblin' }
     ];
 
+    const baseWeapons = [
+        { name: "Dagger", baseVal: 0.5 },
+        { name: "Short Sword", baseVal: 1.0 },
+        { name: "Hand Axe", baseVal: 1.5 },
+        { name: "Club", baseVal: 2.0 },
+        { name: "Sword", baseVal: 2.5 },
+        { name: "Mace", baseVal: 3.0 },
+        { name: "Warhammer", baseVal: 3.5 },
+        { name: "Battleaxe", baseVal: 4.0 },
+        { name: "Spear", baseVal: 4.5 },
+        { name: "Polearm", baseVal: 5.0 },
+        { name: "Claymore", baseVal: 5.5 },
+        { name: "Magic Sword", baseVal: 6.0 }
+    ];
+
+    const baseArmors = [
+        { name: "Leather Cap", baseVal: 0.5 },
+        { name: "Leather Armor", baseVal: 1.0 },
+        { name: "Studded Leather Armor", baseVal: 1.5 },
+        { name: "Banded Mail", baseVal: 2.0 },
+        { name: "Ring Mail", baseVal: 2.5 },
+        { name: "Chainmail", baseVal: 3.0 },
+        { name: "Half Plate", baseVal: 3.5 },
+        { name: "Infantry Helmet", baseVal: 4.0 },
+        { name: "Field Plate Armor", baseVal: 5.0 }
+    ];
+
+    const shieldTypes = [
+        { name: "Leather Shield", parry: 10 },
+        { name: "Copper Shield", parry: 20 },
+        { name: "Bronze Shield", parry: 30 },
+        { name: "Targe", parry: 40 },
+        { name: "Roundshield", parry: 50 },
+        { name: "Knight Shield", parry: 60 },
+        { name: "Cavalry Shield", parry: 70 },
+        { name: "Tower Shield", parry: 80 },
+        { name: "Magic Shield", parry: 90 }
+    ];
+
+    function getRandomWeaponForPlayer() {
+        let roll = Math.floor(Math.random() * 4) + 1;
+        let masteryOffset = player.mastery * 3;
+        let chosenIndex = (roll - 1) + masteryOffset;
+        let tierCycle = Math.floor(chosenIndex / baseWeapons.length);
+        let tableIndex = chosenIndex % baseWeapons.length;
+        let selectedWeapon = baseWeapons[tableIndex];
+        let tierBonus = tierCycle * 6.0;
+        let finalBonus = selectedWeapon.baseVal + tierBonus;
+        let tierLabel = tierCycle > 0 ? ` (+${tierCycle})` : "";
+        return {
+            name: `${selectedWeapon.name}${tierLabel}`,
+            symbol: '!',
+            effect: 'weapon_roll',
+            bonusValue: finalBonus
+        };
+    }
+
+    function getRandomArmorForPlayer() {
+        let roll = Math.floor(Math.random() * 4) + 1;
+        let masteryOffset = player.mastery * 3;
+        let chosenIndex = (roll - 1) + masteryOffset;
+        let tierCycle = Math.floor(chosenIndex / baseArmors.length);
+        let tableIndex = chosenIndex % baseArmors.length;
+        let selectedArmor = baseArmors[tableIndex];
+        let tierBonus = tierCycle * 5.0;
+        let finalBonus = selectedArmor.baseVal + tierBonus;
+        let tierLabel = tierCycle > 0 ? ` (+${tierCycle})` : "";
+        return {
+            name: `${selectedArmor.name}${tierLabel}`,
+            symbol: '[',
+            effect: 'armor_roll',
+            bonusValue: finalBonus
+        };
+    }
+
+    function getRandomShieldForPlayer() {
+        let roll = Math.floor(Math.random() * 4) + 1;
+        let masteryOffset = player.mastery * 3;
+        let chosenIndex = (roll - 1) + masteryOffset;
+        let tierCycle = Math.floor(chosenIndex / shieldTypes.length);
+        let tableIndex = chosenIndex % shieldTypes.length;
+        let selectedShield = shieldTypes[tableIndex];
+        let tierParryBonus = tierCycle * 10;
+        let finalParry = Math.min(90, selectedShield.parry + tierParryBonus);
+        let tierLabel = tierCycle > 0 ? ` (+${tierCycle})` : "";
+        return {
+            name: `${selectedShield.name}${tierLabel}`,
+            symbol: ']',
+            effect: 'shield_roll',
+            parryValue: finalParry
+        };
+    }
+
     let possibleItems = [
-        { name: 'Short Sword', symbol: '!', effect: 'str+2' },
-        { name: 'Shield', symbol: ']', effect: 'shield' },
-        { name: 'Helmet', symbol: '^', effect: 'helmet' },
-        { name: 'Plate Armor', symbol: '[', effect: 'plate' },
+        { symbol: '!', effect: 'weapon_roll' },
+        { symbol: '[', effect: 'armor_roll' },
+        { symbol: ']', effect: 'shield_roll' },
         { name: 'Potion of Healing', symbol: '?', effect: 'heal25' },
         { name: 'Food', symbol: '*', effect: 'heal5' },
         { name: 'Torch', symbol: 'i', effect: 'torch' }
@@ -256,25 +397,56 @@
         return Math.max(1, Math.round(Math.pow(1.2, safeFloor - 1) * 100) / 100);
     }
 
+    function getMonsterScaling() {
+        let floorMult = getScaleMultiplier();
+        let masteryMultiplier = 1 + (player.mastery * 0.35); 
+        return Math.max(1, Math.round(floorMult * masteryMultiplier * 100) / 100);
+    }
+
     function logMessage(msg) {
         const logBox = document.getElementById('log');
         logBox.innerHTML = msg + "<br>" + logBox.innerHTML;
     }
 
+    function updateMapKeyThreatModifiers() {
+        let threatLevel = player.dungeonFloor + player.mastery;
+        monsterTypes.forEach(m => {
+            let el = document.getElementById(m.elementId);
+            if (el) {
+                el.innerHTML = `${m.name} <span style="color: #ff5555; font-size: 10px;">[B${player.dungeonFloor}/T${player.mastery}]</span>`;
+            }
+        });
+    }
+
     function updateHUD() {
         document.getElementById('stat-floor').innerText = "B" + player.dungeonFloor;
+        document.getElementById('stat-diff').innerText = getScaleMultiplier().toFixed(1) + "x";
+        document.getElementById('stat-rooms').innerText = player.roomsOpened;
+
         document.getElementById('stat-lvl').innerText = player.lvl;
+        document.getElementById('stat-max-lvl').innerText = player.maxLevelCap;
         document.getElementById('stat-hp').innerText = player.hp;
         document.getElementById('stat-maxhp').innerText = player.maxHp;
-        document.getElementById('stat-arm').innerText = player.arm + (player.hasHelmet ? 1 : 0) + (player.hasPlate ? 2 : 0);
-        document.getElementById('stat-str').innerText = player.totalStr;
+        document.getElementById('stat-mastery').innerText = player.mastery;
+        document.getElementById('stat-weapon').innerText = "+" + player.weaponBonus.toFixed(1);
+        document.getElementById('stat-armor-bonus').innerText = "+" + player.armorBonus.toFixed(1);
+        document.getElementById('stat-parry').innerText = player.parryChance + "%";
         document.getElementById('stat-gold').innerText = player.gold;
         document.getElementById('stat-xp').innerText = player.xp;
         document.getElementById('stat-nextxp').innerText = player.lvl * 200;
         document.getElementById('stat-score').innerText = player.score;
+
+        document.getElementById('stat-str').innerText = player.str;
+        document.getElementById('stat-dex').innerText = player.dex;
+        document.getElementById('stat-con').innerText = player.con;
+        document.getElementById('stat-int').innerText = player.int;
+        document.getElementById('stat-wis').innerText = player.wis;
+        document.getElementById('stat-cha').innerText = player.cha;
+
+        updateMapKeyThreatModifiers();
     }
 
-    function initDungeonFloor() {
+    function clear_all_entity() {
         worldGrid = {};
         hiddenTraps = {};
         activeMonsters = [];
@@ -283,19 +455,41 @@
         stairsPositions = {};
         roomTracker = [];
         enteredRooms = {};
+    }
 
-        let rx = 200; // Centered coordinate space matching player initialization
-        let ry = 200;
-        currentRoomWidth = 8;
-        currentRoomHeight = 6;
+    function stat_refresh() {
+        player.hp = Math.min(player.hp, player.maxHp);
+        player.mapCrashed = false;
+    }
 
-        buildRoomStructure(rx, ry, currentRoomWidth, currentRoomHeight, 2);
-        player.x = rx + 1;
-        player.y = ry + 1;
-        
-        checkRoomEntry();
-        renderViewport();
-        updateHUD();
+    function initDungeonFloor() {
+        try {
+            clear_all_entity();
+            stat_refresh();
+
+            let rx = 200;
+            let ry = 200;
+            currentRoomWidth = 8;
+            currentRoomHeight = 6;
+
+            buildRoomStructure(rx, ry, currentRoomWidth, currentRoomHeight, 2);
+            player.x = rx + 1;
+            player.y = ry + 1;
+            
+            let centerKey = `${player.x},${player.y}`;
+            if (!worldGrid[centerKey]) {
+                throw new Error("Map generation failed to populate initial starting tile.");
+            }
+
+            checkRoomEntry();
+            renderViewport();
+            updateHUD();
+        } catch (err) {
+            console.error("Dungeon Gen Crash:", err);
+            player.mapCrashed = true;
+            logMessage(`<span style="color:#ff3333;">DEBUG CRASH: Floor B${player.dungeonFloor} generation failed!</span>`);
+            renderViewport();
+        }
     }
 
     function placeStairsForRoom(startX, startY, width, height) {
@@ -346,7 +540,7 @@
 
         placeStairsForRoom(startX, startY, width, height);
 
-        let scale = getScaleMultiplier();
+        let compositeMonsterScale = getMonsterScaling();
 
         let monsterCount = Math.floor(Math.random() * 3) + 1;
         for (let i = 0; i < monsterCount; i++) {
@@ -354,16 +548,20 @@
             let my = startY + 1 + Math.floor(Math.random() * (height - 2));
             if (!activeMonsters.some(m => m.x === mx && m.y === my) && !(player.x === mx && player.y === my)) {
                 let template = monsterTypes[Math.floor(Math.random() * monsterTypes.length)];
-                let scaledHp = Math.round(template.baseHp * scale);
+                let scaledHp = Math.round(template.baseHp * compositeMonsterScale);
+                let scaledStr = Math.round(template.baseStr * compositeMonsterScale);
+                let scaledXp = Math.round(template.baseXp * compositeMonsterScale);
+                let scaledScore = Math.round(template.baseScore * compositeMonsterScale);
+                
                 activeMonsters.push({
                     symbol: template.symbol,
                     x: mx, y: my,
                     hp: scaledHp, maxHp: scaledHp,
-                    str: Math.round(template.baseStr * scale),
-                    arm: template.arm,
-                    name: template.name,
-                    xp: Math.round(template.baseXp * scale),
-                    scoreVal: Math.round(template.baseScore * scale),
+                    str: scaledStr,
+                    arm: template.arm + Math.floor(player.mastery / 2),
+                    name: `${template.name} (Lvl ${1 + player.mastery})`,
+                    xp: scaledXp,
+                    scoreVal: scaledScore,
                     drop: template.drop
                 });
             }
@@ -375,12 +573,42 @@
             let iy = startY + 1 + Math.floor(Math.random() * (height - 2));
             if (!activeItems.some(it => it.x === ix && it.y === iy) && !activeMonsters.some(m => m.x === ix && m.y === iy)) {
                 let itemTemplate = possibleItems[Math.floor(Math.random() * possibleItems.length)];
-                activeItems.push({
-                    x: ix, y: iy,
-                    name: itemTemplate.name,
-                    symbol: itemTemplate.symbol,
-                    effect: itemTemplate.effect
-                });
+                
+                if (itemTemplate.effect === 'weapon_roll') {
+                    let generatedWeapon = getRandomWeaponForPlayer();
+                    activeItems.push({
+                        x: ix, y: iy,
+                        name: generatedWeapon.name,
+                        symbol: generatedWeapon.symbol,
+                        effect: 'weapon_roll',
+                        bonusValue: generatedWeapon.bonusValue
+                    });
+                } else if (itemTemplate.effect === 'armor_roll') {
+                    let generatedArmor = getRandomArmorForPlayer();
+                    activeItems.push({
+                        x: ix, y: iy,
+                        name: generatedArmor.name,
+                        symbol: generatedArmor.symbol,
+                        effect: 'armor_roll',
+                        bonusValue: generatedArmor.bonusValue
+                    });
+                } else if (itemTemplate.effect === 'shield_roll') {
+                    let generatedShield = getRandomShieldForPlayer();
+                    activeItems.push({
+                        x: ix, y: iy,
+                        name: generatedShield.name,
+                        symbol: generatedShield.symbol,
+                        effect: 'shield_roll',
+                        parryValue: generatedShield.parryValue
+                    });
+                } else {
+                    activeItems.push({
+                        x: ix, y: iy,
+                        name: itemTemplate.name,
+                        symbol: itemTemplate.symbol,
+                        effect: itemTemplate.effect
+                    });
+                }
             }
         }
 
@@ -388,9 +616,9 @@
         for (let i = 0; i < goldPileCount; i++) {
             let gx = startX + 1 + Math.floor(Math.random() * (width - 2));
             let gy = startY + 1 + Math.floor(Math.random() * (height - 2));
-            if (!activeGold.some(g => g.x === gx && g.y === gy) && !activeItems.some(it => it.x === gx && it.y === gy) && !activeMonsters.some(m => m.x === gx && m.y === my)) {
+            if (!activeGold.some(g => g.x === gx && g.y === gy) && !activeItems.some(it => it.x === gx && it.y === gy) && !activeMonsters.some(m => m.x === gx && m.y === gy)) {
                 let baseVal = Math.floor(Math.random() * 200) + 1;
-                let scaledGoldVal = Math.round(baseVal * scale);
+                let scaledGoldVal = Math.round(baseVal * getScaleMultiplier());
                 activeGold.push({ x: gx, y: gy, value: scaledGoldVal });
             }
         }
@@ -416,6 +644,7 @@
         let key = `${dx},${dy}`;
         if (worldGrid[key] === '+') {
             worldGrid[key] = '#';
+            player.roomsOpened++;
             logMessage("You open the door, revealing a passageway!");
 
             let parentRoom = roomTracker.find(room => 
@@ -436,7 +665,7 @@
             let pLength = currentRoomWidth * 2;
             let currX = dx;
             let currY = dy;
-            let scale = getScaleMultiplier();
+            let compositeMonsterScale = getMonsterScaling();
 
             for (let step = 1; step <= pLength; step++) {
                 currX += xDir;
@@ -445,16 +674,17 @@
 
                 if ((step === Math.floor(pLength / 3) || step === Math.floor(pLength * 2 / 3)) && Math.random() < 0.8) {
                     let mTemp = monsterTypes[Math.floor(Math.random() * monsterTypes.length)];
-                    let scaledHp = Math.round(mTemp.baseHp * scale);
+                    let scaledHp = Math.round(mTemp.baseHp * compositeMonsterScale);
+                    let scaledStr = Math.round(mTemp.baseStr * compositeMonsterScale);
                     activeMonsters.push({
                         symbol: mTemp.symbol,
                         x: currX, y: currY,
                         hp: scaledHp, maxHp: scaledHp,
-                        str: Math.round(mTemp.baseStr * scale),
-                        arm: mTemp.arm,
-                        name: mTemp.name,
-                        xp: Math.round(mTemp.baseXp * scale),
-                        scoreVal: Math.round(mTemp.baseScore * scale),
+                        str: scaledStr,
+                        arm: mTemp.arm + Math.floor(player.mastery / 2),
+                        name: `${mTemp.name} (Lvl ${1 + player.mastery})`,
+                        xp: Math.round(mTemp.baseXp * compositeMonsterScale),
+                        scoreVal: Math.round(mTemp.baseScore * compositeMonsterScale),
                         drop: mTemp.drop
                     });
                 }
@@ -491,6 +721,15 @@
     }
 
     function renderViewport() {
+        if (player.mapCrashed) {
+            document.getElementById('viewport').innerHTML = 
+                "\n" +
+                "  <span style='color: #ff3333; font-weight: bold;'>MAP GENERATION CRASH!</span>\n\n" +
+                "  Floor B" + player.dungeonFloor + " failed to render.\n\n" +
+                "  <span style='color: #ffcc00;'>SPACEBAR to RESTART?</span>\n";
+            return;
+        }
+
         if (player.isDead) {
             document.getElementById('viewport').innerHTML = 
                 "\n\n" +
@@ -548,10 +787,24 @@
     }
 
     function handleInput(e) {
+        if (player.mapCrashed) {
+            if (e.code === 'Space') {
+                location.reload();
+            }
+            return;
+        }
+
         if (player.isDead) {
             if (e.code === 'Space') {
                 location.reload();
             }
+            return;
+        }
+
+        if (e.key === 'l' || e.key === 'L') {
+            player.maxLevelCap += 10;
+            logMessage(`Level cap increased to ${player.maxLevelCap}!`);
+            updateHUD();
             return;
         }
 
@@ -642,16 +895,33 @@
                 logMessage(`Picked up item: ${foundItem.name}! (+${itemPoints} Score)`);
 
                 let benefitScale = getScaleMultiplier();
-                if (foundItem.effect === 'str+2') player.bonusStr += Math.max(1, Math.round(2 * benefitScale));
-                if (foundItem.effect === 'shield') player.hasShield = true;
-                if (foundItem.effect === 'helmet') player.hasHelmet = true;
-                if (foundItem.effect === 'plate') player.hasPlate = true;
-                if (foundItem.effect === 'heal25') {
+                if (foundItem.effect === 'weapon_roll') {
+                    if (foundItem.bonusValue > player.weaponBonus) {
+                        player.weaponBonus = foundItem.bonusValue;
+                        logMessage(`Equipped ${foundItem.name}! Weapon Bonus upgraded to +${player.weaponBonus.toFixed(1)}`);
+                    } else {
+                        logMessage(`Found ${foundItem.name}, but current weapon is already superior (+${player.weaponBonus.toFixed(1)})`);
+                    }
+                } else if (foundItem.effect === 'armor_roll') {
+                    if (foundItem.bonusValue > player.armorBonus) {
+                        player.armorBonus = foundItem.bonusValue;
+                        logMessage(`Equipped ${foundItem.name}! Armor Bonus upgraded to +${player.armorBonus.toFixed(1)}`);
+                    } else {
+                        logMessage(`Found ${foundItem.name}, but current armor is already superior (+${player.armorBonus.toFixed(1)})`);
+                    }
+                } else if (foundItem.effect === 'shield_roll') {
+                    if (foundItem.parryValue > player.parryChance) {
+                        player.parryChance = foundItem.parryValue;
+                        player.equippedShieldName = foundItem.name;
+                        logMessage(`Equipped ${foundItem.name}! Parry Chance is now ${player.parryChance}%`);
+                    } else {
+                        logMessage(`Found ${foundItem.name}, but current shield parry (${player.parryChance}%) is already better.`);
+                    }
+                } else if (foundItem.effect === 'heal25') {
                     let healAmount = Math.round(25 * benefitScale);
                     player.hp = Math.min(player.maxHp, player.hp + healAmount);
                     logMessage(`Potion of Healing restored ${healAmount} HP!`);
-                }
-                if (foundItem.effect === 'heal5') {
+                } else if (foundItem.effect === 'heal5') {
                     let foodAmount = Math.round(10 * benefitScale);
                     player.hp = Math.min(player.maxHp, player.hp + foodAmount);
                     logMessage("Food restored vitality!");
@@ -705,7 +975,8 @@
 
     function engageCombat(monster) {
         logMessage(`You strike the ${monster.name}!`);
-        let playerDamage = Math.max(1, player.totalStr - monster.arm);
+        let totalDamageOutput = player.str + player.weaponBonus;
+        let playerDamage = Math.max(1, Math.round(totalDamageOutput - monster.arm));
         monster.hp -= playerDamage;
         logMessage(`You deal ${playerDamage} damage to the ${monster.name}.`);
 
@@ -717,28 +988,35 @@
             player.gold += goldEarned;
 
             let requiredXP = player.lvl * 200;
-            while (player.xp >= requiredXP && player.lvl < 30) {
+            let oldMastery = player.mastery;
+
+            while (player.xp >= requiredXP && player.lvl < player.maxLevelCap) {
                 player.lvl++;
                 player.maxHp += 10;
                 player.hp = player.maxHp;
-                player.baseStr += 1;
-                logMessage(`*** LEVEL UP! You reached Level ${player.lvl}! (+10 Max HP, +1 Str, Full Heal) ***`);
+                player.str += 1;
                 requiredXP = player.lvl * 200;
             }
 
-            if (player.lvl >= 30 || player.xp >= 6000) {
+            if (player.mastery > oldMastery) {
+                logMessage(`*** MASTERY RANK UP! Mastery Tier is now ${player.mastery}! Monsters grow stronger across the dungeon! ***`);
+            } else {
+                logMessage(`*** LEVEL UP! Level ${player.lvl}/${player.maxLevelCap}! (+10 HP, +1 STR) ***`);
+            }
+
+            if (player.lvl >= player.maxLevelCap || player.xp >= player.maxLevelCap * 200) {
                 triggerVictorySequence();
                 return;
             }
 
             activeMonsters = activeMonsters.filter(m => m !== monster);
         } else {
-            let blocked = player.hasShield && Math.random() < 0.5;
-            if (blocked) {
-                logMessage(`Your Shield blocks the ${monster.name}'s attack completely!`);
+            let parryRolled = (Math.random() * 100) < player.parryChance;
+            if (parryRolled) {
+                logMessage(`Your shield (${player.equippedShieldName}) successfully parries the ${monster.name}'s attack (${player.parryChance}% chance)!`);
             } else {
-                let totalArmor = player.arm + (player.hasHelmet ? 1 : 0) + (player.hasPlate ? 2 : 0);
-                let monsterDamage = Math.max(1, monster.str - totalArmor);
+                let totalArmorDefense = player.baseArmor + player.armorBonus;
+                let monsterDamage = Math.max(1, Math.round(monster.str - totalArmorDefense));
                 player.hp -= monsterDamage;
                 logMessage(`The ${monster.name} retaliates for ${monsterDamage} damage!`);
 
@@ -782,127 +1060,25 @@
             document.body.innerHTML = `
                 <div class="game-container" style="width: 500px; text-align: center; padding: 40px;">
                     <h1 style="font-size: 36px; color: #00ff00;">YOU WIN!!</h1>
-                    <p style="color: #ccc; font-size: 16px;">You conquered the dungeon across ${player.dungeonFloor} floors and reached Level 30!</p>
+                    <p style="color: #ccc; font-size: 16px;">You conquered the dungeon across ${player.dungeonFloor} floors and reached Level ${player.lvl} (Mastery Tier: ${player.mastery})!</p>
                     <hr style="border-color: #444; margin: 20px 0;">
                     <p style="font-size: 18px; color: #ffcc00;">Final Stats:</p>
                     <p>Total Score: <strong style="color: #00ff55;">${player.score}</strong></p>
+                    <p>Rooms Opened: <strong>${player.roomsOpened}</strong></p>
                     <p>Dungeon Floors Cleared: <strong>${player.dungeonFloor}</strong></p>
+                    <p>Mastery: <strong>Tier ${player.mastery}</strong></p>
+                    <p>Shield Parry Chance: <strong>${player.parryChance}%</strong></p>
                     <p>Total Gold: <strong>${player.gold}</strong></p>
                     <p>Total XP: <strong>${player.xp}</strong></p>
-                    <p>Level Achieved: <strong>${player.lvl}</strong></p>
+                    <p>Level Achieved: <strong>${player.lvl} / ${player.maxLevelCap}</strong></p>
                     <p>Items Collected: <strong>${player.inventory.length > 0 ? player.inventory.join(', ') : 'None'}</strong></p>
                     <br>
                     <div style="display: flex; justify-content: center; gap: 10px;">
-                        <button onclick="shareScoreCard()" style="background: #222; color: #00ff00; border: 1px solid #00ff00; padding: 10px 20px; font-family: 'Courier New'; cursor: pointer; font-weight: bold;">SHARE&gt;&gt;</button>
                         <button onclick="location.reload()" style="background: #222; color: #fff; border: 1px solid #ffcc00; padding: 10px 20px; font-family: 'Courier New'; cursor: pointer;">Play Again</button>
                     </div>
                 </div>
             `;
         }, 3000);
-    }
-
-    function shareScoreCard() {
-        let shareWindow = window.open('', '_blank');
-        shareWindow.document.write(`
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
-                <title>RogueClone 2.0 - Victory Score Card</title>
-                <style>
-                    body {
-                        background-color: #0b0b0b;
-                        color: #ffffff;
-                        font-family: 'Courier New', Courier, monospace;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        height: 100vh;
-                        margin: 0;
-                    }
-                    .score-card {
-                        text-align: center;
-                        border: 2px solid #00ff00;
-                        padding: 40px;
-                        background-color: #111;
-                        box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
-                        width: 450px;
-                    }
-                    h1 {
-                        color: #00ff00;
-                        letter-spacing: 4px;
-                        margin-bottom: 5px;
-                    }
-                    .subtitle {
-                        color: #777;
-                        font-size: 12px;
-                        margin-bottom: 25px;
-                        letter-spacing: 1px;
-                    }
-                    .stat-row {
-                        display: flex;
-                        justify-content: space-between;
-                        border-bottom: 1px dashed #333;
-                        padding: 8px 0;
-                        font-size: 15px;
-                    }
-                    .stat-label {
-                        color: #aaa;
-                    }
-                    .stat-value {
-                        color: #ffcc00;
-                        font-weight: bold;
-                    }
-                    .items-box {
-                        margin-top: 20px;
-                        background: #1a1a1a;
-                        border: 1px solid #333;
-                        padding: 10px;
-                        font-size: 12px;
-                        text-align: left;
-                        color: #ccc;
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="score-card">
-                    <h1>VICTORY CERTIFICATE</h1>
-                    <div class="subtitle">ROGUECLONE 2.0 CHAMPION</div>
-                    <hr style="border-color: #333; margin-bottom: 20px;">
-                    <div class="stat-row">
-                        <span class="stat-label">Final Score:</span>
-                        <span class="stat-value" style="color: #00ff55;">${player.score}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Floors Cleared:</span>
-                        <span class="stat-value">${player.dungeonFloor}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Final Level:</span>
-                        <span class="stat-value">${player.lvl}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Total Gold:</span>
-                        <span class="stat-value">${player.gold}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Total XP:</span>
-                        <span class="stat-value">${player.xp}</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Final Strength:</span>
-                        <span class="stat-value">${player.totalStr}</span>
-                    </div>
-                    <div class="items-box">
-                        <strong>Inventory Loot:</strong><br>
-                        ${player.inventory.length > 0 ? player.inventory.join(', ') : 'None'}
-                    </div>
-                    <p style="margin-top: zpx; font-size: 11px; color: #555;">Can you beat this score? Play RogueClone today!</p>
-                </div>
-            </body>
-            </html>
-        `);
-        shareWindow.document.close();
     }
 
     window.addEventListener('keydown', handleInput);
